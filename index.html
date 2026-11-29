@@ -120,6 +120,9 @@ footer.hold{transform:scale(1.5);opacity:1;transition:transform .7s linear,opaci
 .tg{position:absolute;display:flex;align-items:center;gap:3px;font-style:normal;font-size:10.5px;font-weight:600;line-height:1.55;padding:0 7px 0 4px;border-radius:9px;background:var(--card);color:var(--bd,var(--mute));pointer-events:none;opacity:.92}.tg svg{width:10px;height:10px;stroke-width:2.4}.tg.out{left:8px;bottom:6px}.tg.in{left:8px;top:7px}.bx.cont{padding-top:28px}.bx.cont .bt{opacity:.55}
 .brand .lg{cursor:pointer;transition:transform .15s}.brand .lg:active{transform:scale(.9)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#splash .lg *{stroke-dashoffset:0!important}}
+#dm{position:fixed;right:90px;bottom:calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 16px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transform:scale(.6) translateY(24px);pointer-events:none;transition:transform .3s cubic-bezier(.2,.9,.3,1.25),opacity .2s,background .2s,color .2s;z-index:60;touch-action:none;text-align:left}
+#dm small{font-size:10.5px;font-weight:500;opacity:.7}.dragging.multi #dm{opacity:1;transform:none;pointer-events:auto}#dm.on{background:var(--acc);color:#fff}
+.bx.sm{padding-top:4px}.bx.sm .tg{top:50%;bottom:auto;left:auto;right:6px;transform:translateY(-50%)}.bx.sm.tgd{padding-right:78px}.bx.sm.tgd .bk{right:56px}
 </style></head><body class="boot">
 <div id="splash"><svg class="lg" viewBox="0 0 48 48"></svg><b>Zhou Menu</b></div>
 <header>
@@ -134,6 +137,7 @@ footer.hold{transform:scale(1.5);opacity:1;transition:transform .7s linear,opaci
 <main><div class="head"><span></span><b>Lunch</b><b>Dinner</b></div><div id="grid"></div></main>
 <div class="ext b" id="xb"></div>
 <footer id="ver"><span id="vt"></span><i id="dot" data-s="none"></i></footer>
+<button id="dm" type="button"><span id="dmt">Whole meal</span><small>tap with a 2nd finger</small></button>
 <div id="toast"><span id="tmsg"></span><button id="tact"></button></div>
 <div id="scrim"></div>
 <div id="bin" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="lid"><path d="M4 7h16M9 7V4.5h6V7"/></g><path d="M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></div>
@@ -146,8 +150,8 @@ footer.hold{transform:scale(1.5);opacity:1;transition:transform .7s linear,opaci
 <div id="bar" data-tab=""><div class="r"><input id="mi" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences" enterkeyhint="done"><button class="btn p" id="bdone" style="flex:none;min-width:0">Done</button></div>
 <div class="r2"><div class="stp"><button id="pm" aria-label="Fewer portions">−</button><input id="pn" type="number" inputmode="numeric" min="0" max="99" placeholder="–" aria-label="Portions"><button id="pp" aria-label="More portions">+</button><span>portions</span></div></div>
 <div id="nw"><div><textarea id="mn" placeholder="Notes or reminders" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences"></textarea><textarea id="ms" placeholder="Shopping list, one item per line" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences"></textarea></div></div>
-<div class="tools"><button data-a="home"></button><button data-a="out"></button><button data-a="note"></button><button data-a="shop"></button><button data-a="split"></button><button data-a="rep"></button></div>
-<small>Tap boxes to paste this meal, one at a time. Swipe or use the arrows to go to another week. Tap any meal to copy it instead.</small></div>
+<div class="tools"><button data-a="home"></button><button data-a="out"></button><button data-a="note"></button><button data-a="shop"></button><button data-a="split"></button><button data-a="link"></button><button data-a="rep"></button></div>
+<small id="hint">Tap boxes to paste this meal, one at a time. Swipe or use the arrows to go to another week. Tap any meal to copy it instead.</small></div>
 <div id="shop" class="sh tall"><div class="sht"><h2>Shopping list</h2><span id="shc"></span></div><p id="shs"></p><div id="shl"></div><div class="hbtn" id="shb"><button class="btn" id="shcp">Copy list</button><button class="btn p" id="shsh">Share</button></div><button class="shu" id="shu">Untick all</button></div>
 <div id="hist" class="sh tall"><h2>History</h2><p id="hmsg"></p><div id="hlist"></div></div>
 <script>
@@ -182,16 +186,18 @@ function mig(s){if(s.cells){s.blocks=fromCells(s.cells);s.post=s.weekend?2:0;s.w
   s.blocks=s.blocks||[];s.o=s.o||{};s.tk=s.tk||{};s.del=s.del||{};s.blocks.forEach(b=>{b.nt=b.nt||'';b.sl=b.sl||'';b.p=b.p||0;b.u=b.u||0;(b.sd||[]).forEach(k=>{const q=wkOf(b.s)+'|'+k;if(!s.tk[q])s.tk[q]=[1,0]});b.sd=[]});return s}
 function normHist(list){const m={};list.forEach(w=>(w.blocks||[]).forEach(x=>{const nb={d:x.d,m:x.m,n:x.n||1,l:x.l||'b',t:x.t||'',k:x.k||'',nt:x.nt||'',p:x.p||0,sl:x.sl||'',sd:x.sd||[]},k=wkOfDate(nb.d);(m[k]=m[k]||{ws:k,names:w.names||['Tiffany','Eric'],blocks:[]}).blocks.push(nb)}));
   return Object.values(m).map(w=>{const seen=new Set();w.blocks=w.blocks.filter(b=>{const q=b.d+b.m+b.l+b.t;if(seen.has(q))return false;seen.add(q);return true}).sort((a,b)=>toS(a)-toS(b)||(a.l<b.l?-1:1));return w}).sort((a,b)=>a.ws<b.ws?1:-1)}
-let S=mig(rd(K,null)||{updatedAt:0,names:['Tiffany','Eric'],blocks:[],o:{}}),API=localStorage[SK]||'',sel=null,rep=null,CWK=targetMon(),vw=CWK;
+let S=mig(rd(K,null)||{updatedAt:0,names:['Tiffany','Eric'],blocks:[],o:{}}),API=localStorage[SK]||'',sel=null,rep=null,lnk=false,CWK=targetMon(),vw=CWK;
 let hist=normHist(rd(HK,[]).map(w=>w.cells?{ws:w.ws,names:S.names,blocks:fromCells(w.cells).map(b=>({d:addD(w.ws,(b.s>>1)-2),m:b.s&1,n:b.n,l:b.l,t:b.t,k:b.k}))}:w)),pend=rd(PK,[]);
 const h=location.hash.match(/sync=([^&]+)/);if(h){API=decodeURIComponent(h[1]);localStorage[SK]=API;history.replaceState(null,'',location.pathname)}
 function visFor(ws){const o=S.o[ws]||{pre:2,post:0},G=dnOf(ws)*2;let np=0,nq=0;
   S.blocks.forEach(b=>{const e=endOf(b);if(b.s<G&&e>=G-4)np=Math.max(np,Math.ceil((G-Math.max(b.s,G-4))/2));if(e>G+9&&b.s<=G+13)nq=Math.max(nq,Math.ceil((Math.min(e,G+13)-(G+9))/2))});
   const pre=Math.max(o.pre,np),post=Math.max(o.post,nq);return{a:G-2*pre,z:G+9+2*post,pre,post,np,nq,G}}
 const vis=()=>{const V=visFor(vw);return[V.a,V.z]},get=id=>S.blocks.find(b=>b.id===id);
-const endOf=b=>b.s+2*((b.v||1)-1)+b.n-1,rng=b=>{const o=[];for(let k=0;k<(b.v||1);k++)o.push([b.s+2*k,b.s+2*k+b.n-1]);return o},covers=(b,sl)=>rng(b).some(p=>p[0]<=sl&&sl<=p[1]);
-const ovl=(a,b)=>(a.l==='b'||b.l==='b'||a.l===b.l)&&rng(a).some(p=>rng(b).some(q=>p[0]<=q[1]&&q[0]<=p[1]));
-const free=(s,n,l,except,v)=>{const[a,z]=vis(),c={s,n,l,v:v||1};return s>=a&&endOf(c)<=z&&!S.blocks.some(x=>x!==except&&ovl(c,x))};
+const cellsOf=b=>{const o=[];for(let k=0;k<(b.v||1);k++)for(let j=0;j<b.n;j++)o.push({s:b.s+2*k+j,l:b.l});(b.x||[]).forEach(([d,l])=>o.push({s:b.s+d,l:b.l==='b'?l:b.l}));return o.sort((p,q)=>p.s-q.s)};
+const endOf=b=>{let e=b.s+2*((b.v||1)-1)+b.n-1;(b.x||[]).forEach(([d])=>{e=Math.max(e,b.s+d)});return e},rng=b=>{const o=[];for(let k=0;k<(b.v||1);k++)o.push([b.s+2*k,b.s+2*k+b.n-1]);return o},covers=(b,sl)=>cellsOf(b).some(c=>c.s===sl);
+/* a meal may also own linked single boxes b.x=[[offset from b.s, who]] (who: b/t/e), so a meal can reach later boxes without filling the ones between */
+const ovl=(a,b)=>{const B2=cellsOf(b);return cellsOf(a).some(p=>B2.some(q=>p.s===q.s&&(p.l==='b'||q.l==='b'||p.l===q.l)))};
+const free=(s,n,l,except,v,x)=>{const[a,z]=vis(),c={s,n,l,v:v||1,x};return s>=a&&endOf(c)<=z&&!S.blocks.some(y=>y!==except&&ovl(c,y))};
 const cutSlot=()=>dnOf(addD(CWK,-28))*2-4;
 function importHist(){hist.forEach(w=>w.blocks.forEach(x=>{const nb={id:uid(),l:x.l,s:toS(x),n:x.n,t:x.t,k:x.k,nt:x.nt||'',p:x.p||0,sl:x.sl||'',sd:x.sd||[]};if(nb.s+nb.n-1<cutSlot())return;if(!S.blocks.some(o=>ovl(nb,o)))S.blocks.push(nb)}));hist=hist.filter(w=>w.ws<CWK);localStorage[HK]=JSON.stringify(hist)}
 let wasLegacy=false;if(S.legacy){importHist();delete S.legacy;wasLegacy=true}
@@ -209,7 +215,7 @@ function mergeStates(L,R){if(!L)return R;if(!R)return L;const del=maxMap(L.del||
   const base=(R.updatedAt||0)>(L.updatedAt||0)?R:L;return{...base,blocks:keep,o,tk,del,updatedAt:Math.max(L.updatedAt||0,R.updatedAt||0)}}
 function upsert(w){hist=hist.filter(x=>x.ws!==w.ws);hist.push(w);hist.sort((a,b)=>a.ws<b.ws?1:-1)}
 /* past weeks are archived automatically (and to the sheet); blocks older than 4 weeks leave the live plan */
-function syncArchive(prune){const by={};S.blocks.flatMap(b=>Array.from({length:b.v||1},(_,k)=>({...b,s:b.s+2*k,v:1}))).forEach(b=>{if(!meaningful(b))return;const w=wkOf(b.s);if(w<CWK)(by[w]=by[w]||[]).push(b)});
+function syncArchive(prune){const by={};S.blocks.flatMap(b=>[...Array.from({length:b.v||1},(_,k)=>({...b,s:b.s+2*k,v:1,x:undefined})),...(b.x||[]).map(([d,l])=>({...b,s:b.s+d,n:1,v:1,l,x:undefined}))]).forEach(b=>{if(!meaningful(b))return;const w=wkOf(b.s);if(w<CWK)(by[w]=by[w]||[]).push(b)});
   const ws=new Set(Object.keys(by));for(let i=1;i<=4;i++)ws.add(addD(CWK,-7*i));
   ws.forEach(w=>{if(w>=CWK)return;const snap=pk(by[w]||[]),old=hist.find(x=>x.ws===w);if(JSON.stringify(snap)===JSON.stringify(old?old.blocks:[]))return;
     if(snap.length)upsert({ws:w,names:S.names,blocks:snap});else hist=hist.filter(x=>x.ws!==w);pend=pend.filter(p=>p.ws!==w);pend.push({ws:w,names:S.names,blocks:snap})});
@@ -237,22 +243,28 @@ function unionPath(rs,rad,flat){
 function roundPoly(P,rad,flat){return P.map((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length],d1=Math.hypot(p[0]-a[0],p[1]-a[1]),d2=Math.hypot(b[0]-p[0],b[1]-p[1]),r=flat&&flat.some(y=>Math.abs(y-p[1])<.6)?0:Math.min(rad,d1/2,d2/2),q=[p[0]+(a[0]-p[0])/d1*r,p[1]+(a[1]-p[1])/d1*r],w=[p[0]+(b[0]-p[0])/d2*r,p[1]+(b[1]-p[1])/d2*r];
   return(i?'L':'M')+R2(q[0])+' '+R2(q[1])+'Q'+R2(p[0])+' '+R2(p[1])+' '+R2(w[0])+' '+R2(w[1])}).join('')+'Z'}
 /* a block's slots grouped by day, then joined into connected shapes (shared meals join across days; split halves stay per day) */
-function parts(b,a,z,G){const segs=[];
-  rng(b).forEach(([p,q])=>{for(let s=Math.max(p,a);s<=Math.min(q,z);s++){const r=(s>>1)-(a>>1),c=s&1,L=segs[segs.length-1];if(L&&L.r===r)L.cols.push(c);else segs.push({r,cols:[c]})}});
+const lbl=(t,sm)=>DNm[wdOf(t>>1)]+(sm?((t&1)?' D':' L'):((t&1)?' dinner':' lunch'));
+function parts(b,a,z,G){const all=cellsOf(b),segs=[];
+  all.forEach(c=>{if(c.s<a||c.s>z)return;const r=(c.s>>1)-(a>>1),col=c.s&1,L=segs[segs.length-1];if(L&&L.r===r){L.cols.push(col);L.ls.push(c.l);L.e=c.s}else segs.push({r,cols:[col],ls:[c.l],f:c.s,e:c.s})});
   const comps=[];let cur=null;
-  segs.forEach((sg,i)=>{const pv=segs[i-1],shared=pv?pv.cols.filter(c=>sg.cols.includes(c)):[],diag=pv&&!shared.length&&sg.r===pv.r+1&&pv.cols[0]===1&&sg.cols[0]===0,link=b.l==='b'&&pv&&shared.length;
-    if(!link){const prev=comps[comps.length-1];cur={segs:[],rects:[]};if(diag&&b.l==='b'){cur.cont=true;cur.tagIn=DNm[wdOf((a>>1)+pv.r)]+' dinner';if(prev)prev.tagOut=DNm[wdOf((a>>1)+sg.r)]+' lunch'}comps.push(cur)}cur.segs.push(sg);
-    const rs=sg.cols.map(c=>cellRect(G,sg.r,c,b.l));rs.forEach(q=>cur.rects.push(q));
+  segs.forEach((sg,i)=>{const pv=segs[i-1],shared=pv&&sg.r===pv.r+1?pv.cols.filter((c,ci)=>{const j=sg.cols.indexOf(c);return j>=0&&pv.ls[ci]==='b'&&sg.ls[j]==='b'}):[],link=shared.length>0;
+    if(!link){cur={segs:[],rects:[],f:sg.f,wl:sg.ls[0]};comps.push(cur)}cur.segs.push(sg);cur.e=sg.e;
+    const rs=sg.cols.map((c,j)=>cellRect(G,sg.r,c,sg.ls[j]));rs.forEach(q=>cur.rects.push(q));
     if(rs.length===2){const t=Math.max(rs[0][1],rs[1][1]),bt=Math.min(rs[0][1]+rs[0][3],rs[1][1]+rs[1][3]);cur.rects.push([R2(rs[0][0]+rs[0][2]),t,R2(rs[1][0]-rs[0][0]-rs[0][2]),R2(bt-t)])}
     if(link)shared.forEach(c=>{const u=cellRect(G,pv.r,c,'b'),l=cellRect(G,sg.r,c,'b');cur.rects.push([u[0],R2(u[1]+u[3]),u[2],R2(l[1]-u[1]-u[3])])})});
-  comps.forEach(cp=>{cp.d=unionPath(cp.rects,G.rad);const sg=cp.segs[0],rs=sg.cols.map(c=>cellRect(G,sg.r,c,b.l)),l=rs[rs.length-1];cp.box=[rs[0][0],rs[0][1],R2(l[0]+l[2]-rs[0][0]),rs[0][3]]});
+  /* boxes of one meal that are not joined get small labelled arrows to the box before/after (dinner to next lunch, or any linked box) */
+  const lk=!!(b.x&&b.x.length);
+  comps.forEach(cp=>{const pc=[...all].reverse().find(c=>c.s<cp.f),nc=all.find(c=>c.s>cp.e);
+    if(pc&&(lk||((pc.s&1)&&!(cp.f&1)&&cp.f===pc.s+1))){cp.tagIn=pc.s;cp.cont=true}
+    if(nc&&(lk||((cp.e&1)&&!(nc.s&1)&&nc.s===cp.e+1)))cp.tagOut=nc.s});
+  comps.forEach(cp=>{cp.d=unionPath(cp.rects,G.rad);const sg=cp.segs[0],rs=sg.cols.map((c,j)=>cellRect(G,sg.r,c,sg.ls[j])),l=rs[rs.length-1];cp.box=[rs[0][0],rs[0][1],R2(l[0]+l[2]-rs[0][0]),rs[0][3]]});
   return comps}
 function slotAt(cx,cy){const g=grid.getBoundingClientRect(),[a,z]=vis(),days=(z-a+1)/2,d=Math.max(0,Math.min(days-1,Math.floor((cy-g.top)/RH))),c=cx-g.left-56<(g.width-56)/2?0:1;return{s:a+d*2+c,fy:Math.max(0,Math.min(1,((cy-g.top)-d*RH)/RH))}}
 function blkHTML(b,a,z,on){const G=geo(),cs=parts(b,a,z,G);if(!cs.length)return'';const nl=(b.nt||'').split('\n').find(x=>x.trim()),it=items(b),fl=nl||(it.length?'Shopping: '+it.join(', '):''),both=!!nl&&it.length>0,s0=Math.max(b.s,a),s1=Math.min(endOf(b),z);
   let h=`<div class="blk ${b.k}${on?' sel':''}" data-id="${b.id}"><svg class="bs">${cs.map(c=>`<path class="sp" d="${c.d}"/>`).join('')}</svg>`;
-  cs.forEach((c,i)=>{const[x,y,w,hh]=c.box,ln=Math.max(1,Math.floor((hh-14-(fl?14:0))/17.5));
-    h+=`<div class="bx${both?' ic2':''}${c.cont?' cont':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;--ln:${ln}">${b.l!=='b'?`<i class="who">${esc((S.names[b.l==='t'?0:1]||'?')[0])}</i>`:''}<div class="bw"><div class="bt">${esc(b.t)}${b.p?`<span class="pt">×${b.p}</span>`:''}</div>${fl?`<div class="bn">${esc(fl)}</div>`:''}</div>${i===0&&b.k?`<i class="bk">${b.k==='home'?HOME:OUT}</i>`:''}${i===0&&nl?`<i class="bk nt">${NOTE}</i>`:''}${i===0&&it.length?`<i class="bk shp${both?' b2':''}">${SHOP}</i>`:''}${c.tagOut?`<i class="tg out">${IARWD}${esc(c.tagOut)}</i>`:''}${c.tagIn?`<i class="tg in">${IARWU}${esc(c.tagIn)}</i>`:''}</div>`});
-  if(on){const f=cellRect(G,(s0>>1)-(a>>1),s0&1,b.l),l=cellRect(G,(s1>>1)-(a>>1),s1&1,b.l);h+=`<i class="hd top" style="left:${f[0]+f[2]/2}px;top:${f[1]}px"></i><i class="hd bot" style="left:${l[0]+l[2]/2}px;top:${l[1]+l[3]}px"></i>`}
+  cs.forEach((c,i)=>{const[x,y,w,hh]=c.box,sm=c.wl!=='b',ln=Math.max(1,Math.floor((hh-14-(fl?14:0))/17.5));
+    h+=`<div class="bx${both?' ic2':''}${c.cont&&!sm?' cont':''}${sm?' sm'+((c.tagIn!=null||c.tagOut!=null)?' tgd':''):''}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;--ln:${ln}">${c.wl!=='b'?`<i class="who">${esc((S.names[c.wl==='t'?0:1]||'?')[0])}</i>`:''}<div class="bw"><div class="bt">${esc(b.t)}${b.p?`<span class="pt">×${b.p}</span>`:''}</div>${fl?`<div class="bn">${esc(fl)}</div>`:''}</div>${i===0&&b.k?`<i class="bk">${b.k==='home'?HOME:OUT}</i>`:''}${i===0&&nl?`<i class="bk nt">${NOTE}</i>`:''}${i===0&&it.length?`<i class="bk shp${both?' b2':''}">${SHOP}</i>`:''}${c.tagOut!=null&&!(sm&&c.tagIn!=null)?`<i class="tg out">${IARWD}${esc(lbl(c.tagOut,sm))}</i>`:''}${c.tagIn!=null?`<i class="tg in">${IARWU}${esc(lbl(c.tagIn,sm))}</i>`:''}</div>`});
+  if(on&&!(b.x&&b.x.length)){const f=cellRect(G,(s0>>1)-(a>>1),s0&1,b.l),l=cellRect(G,(s1>>1)-(a>>1),s1&1,b.l);h+=`<i class="hd top" style="left:${f[0]+f[2]/2}px;top:${f[1]}px"></i><i class="hd bot" style="left:${l[0]+l[2]/2}px;top:${l[1]+l[3]}px"></i>`}
   return h+'</div>'}
 function repaint(b){const el=grid.querySelector(`.blk[data-id="${b.id}"]`),[a,z]=vis(),t=document.createElement('div');t.innerHTML=blkHTML(b,a,z,b.id===sel);const n=t.firstElementChild;if(el&&n)el.replaceWith(n);else if(n)grid.appendChild(n);else if(el)el.remove()}
 const weekTag=()=>{const d=Math.round((dnOf(vw)-dnOf(CWK))/7);return d===0?'':d===1?'Next week':d===-1?'Last week':d>1?`In ${d} weeks`:`${-d} weeks ago`};
@@ -263,7 +275,7 @@ function render(dir){
   $('#wp').disabled=vw<=minW();$('#wn').disabled=vw>=maxW();grid.style.setProperty('--n',days);RH=Math.max(56,Math.min(104,Math.floor((VH-CH)/days)));grid.style.setProperty('--rowh',RH+'px');
   for(let d=0;d<days;d++){const s=a+d*2,r=d+1;
     h+=`<div class="rl" style="grid-row:${r}"></div><div class="lab" style="grid-row:${r}"><div class="d${isoOf(s>>1)===td?' today':''}">${DNm[wdOf(s>>1)]}</div><div class="m">${fd(s>>1)}</div></div>`;
-    for(let c=0;c<2;c++){const sl=s+c,cov=[0,1].map(k=>S.blocks.some(b=>covers(b,sl)&&(b.l==='b'||b.l===(k?'e':'t')))),
+    for(let c=0;c<2;c++){const sl=s+c,cov=[0,1].map(k=>S.blocks.some(b=>cellsOf(b).some(q=>q.s===sl&&(q.l==='b'||q.l===(k?'e':'t'))))),
       em=l=>`<div class="em${l==='b'?'':' '+l}" data-s="${sl}" data-l="${l}" style="grid-row:${r};grid-column:${c+2}"></div>`;
       if(!cov[0]&&!cov[1])h+=em('b');else{if(!cov[0])h+=em('t');if(!cov[1])h+=em('e')}}}
   grid.innerHTML=h+'<i class="vl"></i>';RH=grid.querySelector('.rl')?.getBoundingClientRect().height||64;
@@ -275,7 +287,7 @@ function render(dir){
 }
 $('#xt').onclick=$('#xb').onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(!x)return;const[k,d]=x.split(':'),V=visFor(vw),o={pre:V.pre,post:V.post};o[k]=Math.max(0,Math.min(2,o[k]+ +d));S.o[vw]={...o,u:Date.now()};commit();render()};
 /* week switcher (buttons, swipe, or the dates). Copy mode keeps the copied meal while you change weeks. */
-function go(d){if(sel)done();const n=addD(vw,7*d);if(n<minW()||n>maxW())return;vw=n;render(d)}
+function go(d){if(sel&&!lnk)done();const n=addD(vw,7*d);if(n<minW()||n>maxW())return;vw=n;render(d)}
 document.querySelector('.brand .lg').addEventListener('click',()=>{if(sel)done();if(vw!==CWK){const d=vw<CWK?1:-1;vw=CWK;render(d)}scrollTo({top:0,behavior:'smooth'})});
 $('#wp').onclick=()=>go(-1);$('#wn').onclick=()=>go(1);$('#wk').onclick=()=>{if(vw===CWK)return;if(sel)done();const d=vw<CWK?1:-1;vw=CWK;render(d)};
 function tick(){const c=targetMon();if(c===CWK)return;const follow=vw===CWK;CWK=c;if(follow&&!sel&&!rep&&!drag&&!rz){vw=c;render(1);toast('New week started')}syncArchive(true)}
@@ -285,8 +297,10 @@ function flip(bf){if(matchMedia('(prefers-reduced-motion:reduce)').matches)retur
 
 /* ---- selection bar ---- */
 const mn=$('#mn'),ms=$('#ms'),pn=$('#pn'),lab=b=>b.l==='b'?'Meal for both':S.names[b.l==='t'?0:1]+'’s meal';
-const T={home:HOME+'Home',out:OUT+'Out',note:NOTE+'Notes',shop:SHOP+'Shop',split:SPLIT+'Split',rep:REP+'Copy'};
+const LINK=svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>');
+const T={link:LINK+'Link',home:HOME+'Home',out:OUT+'Out',note:NOTE+'Notes',shop:SHOP+'Shop',split:SPLIT+'Split',rep:REP+'Copy'};
 bar.querySelectorAll('[data-a]').forEach(x=>x.innerHTML=T[x.dataset.a]);
+const HINT0=$('#hint').textContent;
 const hasNote=b=>!!(b.nt&&b.nt.trim());
 function syncBar(){const b=get(sel);if(!b)return;const tab=bar.dataset.tab;['home','out'].forEach(k=>bar.querySelector(`[data-a=${k}]`).classList.toggle('on',b.k===k));
   const sp=bar.querySelector('[data-a=split]'),w=b.l==='b'?'Split':'Join';if(sp.dataset.m!==w){sp.dataset.m=w;sp.innerHTML=(b.l==='b'?SPLIT:JOIN)+w}
@@ -297,19 +311,19 @@ function ensureVisible(){const el=grid.querySelector('.blk.sel');if(!el||!bar.cl
   const d=bot-top>lim-70?top-70:bot>lim?bot-lim:top<60?top-70:0;if(Math.abs(d)>2)scrollBy({top:d,behavior:'smooth'})}
 function select(id,focus){if(id===sel){if(focus)mi.focus({preventScroll:true});return}
   const p=get(sel);let rr=false;if(p&&!meaningful(p)){S.blocks=S.blocks.filter(x=>x!==p);rr=true}
-  sel=id;rep=null;B.classList.remove('rep');if(rr)render();else{if(p)repaint(p);repaint(get(id))}
+  sel=id;rep=null;lnk=false;B.classList.remove('rep','lnk');if(rr)render();else{if(p)repaint(p);repaint(get(id))}
   const b=get(id);orig=b.t;mi.value=b.t;mn.value=b.nt||'';ms.value=b.sl||'';pn.value=b.p||'';bar.dataset.tab=hasNote(b)?'note':items(b).length?'shop':'';
   bar.classList.add('on');B.style.paddingBottom=bar.offsetHeight+30+'px';syncBar();if(focus)mi.focus({preventScroll:true});requestAnimationFrame(ensureVisible)}
-function mergeAround(b,x0=[]){for(let i=0;i<6&&b;i++){const t=norm(b.t);if(!t)break;
-  const o=(b.v||1)===1&&S.blocks.find(x=>x!==b&&(x.v||1)===1&&norm(x.t)===t&&x.k===b.k&&(x.s+x.n===b.s||b.s+b.n===x.s)&&(x.l===b.l||x.l==='b'||b.l==='b'));
+function mergeAround(b,x0=[]){for(let i=0;i<6&&b;i++){const t=norm(b.t);if(!t||(b.x&&b.x.length))break;
+  const o=(b.v||1)===1&&S.blocks.find(x=>x!==b&&!(x.x&&x.x.length)&&(x.v||1)===1&&norm(x.t)===t&&x.k===b.k&&(x.s+x.n===b.s||b.s+b.n===x.s)&&(x.l===b.l||x.l==='b'||b.l==='b'));
   if(o){const a=b.s<o.s?b:o,z=a===b?o:b;
     if(a.l!==z.l){const sh=a.l==='b'?a:z,ln=(a.l==='b'?z:a).l,hf={...sh,id:uid(),l:ln==='t'?'e':'t'};S.blocks.push(hf);x0.push(hf);sh.l=ln}
     a.n+=z.n;a.nt=[a.nt,z.nt].filter(x=>x&&x.trim()).join('\n');a.sl=[a.sl,z.sl].filter(x=>x&&x.trim()).join('\n');a.sd=[...new Set([...(a.sd||[]),...(z.sd||[])])];a.p=a.p||z.p;S.blocks=S.blocks.filter(x=>x!==z);b=a;continue}
-  const w=b.l==='b'&&b.n<=2&&S.blocks.find(x=>x!==b&&x.l==='b'&&x.n===b.n&&norm(x.t)===t&&x.k===b.k&&(x.s===b.s+2*(b.v||1)||b.s===x.s+2*(x.v||1)));
+  const w=b.l==='b'&&b.n<=2&&S.blocks.find(x=>x!==b&&!(x.x&&x.x.length)&&x.l==='b'&&x.n===b.n&&norm(x.t)===t&&x.k===b.k&&(x.s===b.s+2*(b.v||1)||b.s===x.s+2*(x.v||1)));
   if(!w)break;const a=b.s<w.s?b:w,z=a===b?w:b;a.v=(a.v||1)+(z.v||1);a.nt=[a.nt,z.nt].filter(x=>x&&x.trim()).join('\n');a.sl=[a.sl,z.sl].filter(x=>x&&x.trim()).join('\n');a.sd=[...new Set([...(a.sd||[]),...(z.sd||[])])];a.p=a.p||z.p;S.blocks=S.blocks.filter(x=>x!==z);b=a}
   if(x0.length)mergeAround(x0.pop(),x0)}
 function done(){pasted=new Set();const b=get(sel);if(b){if(!meaningful(b))S.blocks=S.blocks.filter(x=>x!==b);else if(b.t!==orig)mergeAround(b)}
-  sel=null;rep=null;B.classList.remove('rep');bar.classList.remove('on');bar.dataset.tab='';mi.blur();mn.blur();ms.blur();clearTimeout(ct);commit();render();
+  sel=null;rep=null;lnk=false;B.classList.remove('rep','lnk');bar.classList.remove('on');bar.dataset.tab='';mi.blur();mn.blur();ms.blur();clearTimeout(ct);commit();render();
   setTimeout(()=>{if(!bar.classList.contains('on'))B.style.paddingBottom=''},420)}
 let ct=0;const save=()=>{localStorage[K]=JSON.stringify(S);clearTimeout(ct);ct=setTimeout(commit,500)};
 $('#bdone').onclick=done;mi.addEventListener('keydown',e=>{if(e.key==='Enter')done()});
@@ -322,11 +336,12 @@ bar.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a
   if(a==='home'||a==='out'){b.k=b.k===a?'':a;const el=grid.querySelector(`.blk[data-id="${b.id}"]`);el.classList.toggle('home',b.k==='home');el.classList.toggle('out',b.k==='out');
     const bx=el.querySelector('.bx');let ic=bx.querySelector('.bk:not(.nt):not(.shp)');if(b.k){if(!ic){ic=document.createElement('i');ic.className='bk';bx.appendChild(ic)}ic.innerHTML=b.k==='home'?HOME:OUT}else if(ic)ic.remove();commit();syncBar();return}
   if(a==='note'||a==='shop'){bar.dataset.tab=bar.dataset.tab===a?'':a;syncBar();if(bar.dataset.tab)(a==='note'?mn:ms).focus({preventScroll:true});return}
-  if(a==='split'){const snap=JSON.stringify(S.blocks);if(b.l==='b'){b.l='t';S.blocks.push({...b,id:uid(),l:'e',nt:'',sl:'',sd:[]})}
-    else{const g=S.blocks.filter(x=>x!==b&&ovl({s:b.s,n:b.n,v:b.v,l:'b'},x));S.blocks=S.blocks.filter(x=>!g.includes(x));b.l='b';if(g.length)toast('Joined into one meal','Undo',()=>{S.blocks=JSON.parse(snap);commit();render()})}commit();render();syncBar();return}
-  if(a==='rep'){rep={t:b.t,k:b.k,p:b.p,nt:b.nt,sl:b.sl};pasted=new Set();sel=null;B.classList.add('rep');mi.placeholder='Meal to paste';render();return}});
+  if(a==='split'){const snap=JSON.stringify(S.blocks);if(b.l==='b'){const xs=b.x||[],xt=xs.filter(c=>c[1]!=='e').map(c=>[c[0],'t']),xe=xs.filter(c=>c[1]!=='t').map(c=>[c[0],'e']);b.l='t';if(xt.length)b.x=xt;else delete b.x;const eb={...b,id:uid(),l:'e',nt:'',sl:'',sd:[]};if(xe.length)eb.x=xe;else delete eb.x;S.blocks.push(eb)}
+    else{const g=S.blocks.filter(x=>x!==b&&ovl({s:b.s,n:b.n,v:b.v,l:'b',x:b.x},x));S.blocks=S.blocks.filter(x=>!g.includes(x));b.l='b';if(g.length)toast('Joined into one meal','Undo',()=>{S.blocks=JSON.parse(snap);commit();render()})}commit();render();syncBar();return}
+  if(a==='link'){lnk=true;pasted=new Set();bar.dataset.tab='';mi.blur();B.classList.add('rep','lnk');$('#hint').textContent='Tap an empty box to link it to this meal, for example a later lunch or dinner, even with other meals in between. A half box links just that person. Tap a linked box again to unlink it, then tap Done.';render();return}
+  if(a==='rep'){rep={t:b.t,k:b.k,p:b.p,nt:b.nt,sl:b.sl};pasted=new Set();sel=null;B.classList.add('rep');$('#hint').textContent=HINT0;mi.placeholder='Meal to paste';render();return}});
 /* tap outside the bar closes it (taps on boxes switch to them) */
-document.addEventListener('pointerdown',e=>{if(!bar.classList.contains('on')||rep||bar.contains(e.target)||e.target.closest('.blk,.em,#toast'))return;done()},true);
+document.addEventListener('pointerdown',e=>{if(!bar.classList.contains('on')||rep||bar.contains(e.target)||e.target.closest('.blk,.em,#toast,#dm'))return;done()},true);
 if(window.visualViewport){const vv=visualViewport,root=document.documentElement,kb=()=>root.style.setProperty('--kb',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px');let kt=0,lh=vv.height;
   vv.addEventListener('resize',()=>{const opening=vv.height<lh-40;lh=vv.height;kb();clearTimeout(kt);if(opening)kt=setTimeout(ensureVisible,60)});vv.addEventListener('scroll',kb)}
 ['mi','mn','ms','pn'].forEach(id=>$('#'+id).addEventListener('blur',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input,textarea'))document.documentElement.style.setProperty('--kb','0px')},60)));
@@ -335,26 +350,39 @@ new ResizeObserver(()=>{if(bar.classList.contains('on')){B.style.paddingBottom=b
 /* tap empty = new meal; copy mode pastes ONE box at a time (also in other weeks) */
 let pasted=new Set();
 grid.addEventListener('click',e=>{const em=e.target.closest('.em'),bl=e.target.closest('.blk');
+  if(lnk){if(em)linkAdd(em);return}
   if(rep){if(em){const nb={id:uid(),l:em.dataset.l,s:+em.dataset.s,n:1,t:rep.t,k:rep.k,p:rep.p||0,nt:rep.nt||'',sl:rep.sl||'',sd:[]};S.blocks.push(nb);pasted.add(nb.id);mergeAround(nb);commit();render()}
     else if(bl){const b=get(bl.dataset.id);if(b&&pasted.has(b.id)&&b.t===rep.t){S.blocks=S.blocks.filter(x=>x!==b);pasted.delete(b.id);commit();render()}else if(b){rep={t:b.t,k:b.k,p:b.p,nt:b.nt,sl:b.sl};mi.value=b.t;toast('Copied “'+(b.t||'meal')+'”')}}return}
   if(em){const p=get(sel);if(p&&!meaningful(p))S.blocks=S.blocks.filter(x=>x!==p);
     const b={id:uid(),l:em.dataset.l,s:+em.dataset.s,n:1,t:'',k:'',p:0,nt:'',sl:'',sd:[]};S.blocks.push(b);render();
     grid.querySelector(`.blk[data-id="${b.id}"]`)?.animate([{transform:'scale(.94)',opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'});select(b.id,true)}});
 
+/* ---- link tool: add or remove single boxes of a meal (later lunch/dinner, or just one person's half) ---- */
+function linkAdd(em){const b=get(sel);if(!b){lnk=false;B.classList.remove('rep','lnk');return}
+  const s=+em.dataset.s,l0=em.dataset.l,off=s-b.s;
+  if(off<=0){toast('Link forward: select the earliest box of the meal first');return}
+  if(b.l!=='b'&&l0!=='b'&&l0!==b.l){toast('That half belongs to '+(S.names[l0==='t'?0:1]||'the other person'));return}
+  b.x=[...(b.x||[]),[off,b.l==='b'?l0:b.l]];commit();render()}
+function linkTap(e,c){const b=get(sel);if(!b)return;if(c.dataset.id!==b.id){toast('That box already has another meal');return}
+  const s=slotAt(e.clientX,e.clientY).s,xi=(b.x||[]).findIndex(([d])=>b.s+d===s);
+  if(xi>=0){b.x.splice(xi,1);if(!b.x.length)delete b.x;commit();render();return}
+  if((b.v||1)===1&&b.n>1){if(s===b.s+b.n-1){b.n-=1;commit();render();return}
+    if(s===b.s){b.s+=1;b.n-=1;if(b.x)b.x=b.x.map(([d,l])=>[d-1,l]);commit();render();return}}
+  toast('Tap a linked box to unlink it, or use the bin to delete the meal')}
 /* ---- drag to move/swap, drag the end handles to stretch ---- */
 let press=null,drag=null,rz=null,timer=0;
-function plan(b,s,l){const v=b.v||1;if(free(s,b.n,l,b,v))return{m:[[b,s,l]]};
-  const c={s,n:b.n,v,l},x=S.blocks.filter(o=>o!==b&&ovl(c,o));if(x.length!==1)return null;const o=x[0],mv=[[b,s,l],[o,b.s,b.l]],sv=mv.map(([p])=>[p.s,p.l]);
+function plan(b,s,l){const v=b.v||1;if(free(s,b.n,l,b,v,b.x))return{m:[[b,s,l]]};
+  const c={s,n:b.n,v,l,x:b.x},x=S.blocks.filter(o=>o!==b&&ovl(c,o));if(x.length!==1)return null;const o=x[0],mv=[[b,s,l],[o,b.s,b.l]],sv=mv.map(([p])=>[p.s,p.l]);
   mv.forEach(([p,ns,nl])=>{p.s=ns;p.l=nl});const[a,z]=vis(),ok=!S.blocks.some((p,i)=>S.blocks.some((q,j)=>j>i&&ovl(p,q)))&&mv.every(([p])=>p.s>=a&&endOf(p)<=z);
   mv.forEach(([p],i)=>{p.s=sv[i][0];p.l=sv[i][1]});return ok?{m:mv}:null}
-grid.addEventListener('pointerdown',e=>{if(rep||e.button)return;const hd=e.target.closest('.hd');
+grid.addEventListener('pointerdown',e=>{if(lnk){const c=e.target.closest('.blk');if(c&&!e.target.closest('.hd'))linkTap(e,c);return}if(rep||e.button)return;const hd=e.target.closest('.hd');
   if(hd){e.preventDefault();const b=get(hd.closest('.blk').dataset.id);let u=0,d=0;if((b.v||1)===1){while(free(b.s-u-1,1,b.l,b))u++;while(free(b.s+b.n+d,1,b.l,b))d++}
     rz={b,top:hd.classList.contains('top'),u,d,s:b.s,e:endOf(b),v:b.v||1,n:b.n};grid.setPointerCapture(e.pointerId);return}
   const c=e.target.closest('.blk');if(!c)return;const b=get(c.dataset.id);if(!b)return;
-  press={c,b,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,grab:Math.max(0,Math.min(endOf(b)-b.s,slotAt(e.clientX,e.clientY).s-b.s)),touch:e.pointerType!=='mouse'};if(press.touch)timer=setTimeout(startDrag,230)});
+  press={c,b,pid:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,grab:Math.max(0,Math.min(endOf(b)-b.s,slotAt(e.clientX,e.clientY).s-b.s)),touch:e.pointerType!=='mouse'};if(press.touch)timer=setTimeout(startDrag,230)});
 addEventListener('pointermove',e=>{
   if(rz){rzMove(e);return}
-  if(!press)return;press.lx=e.clientX;press.ly=e.clientY;if(drag)return;
+  if(!press||e.pointerId!==press.pid)return;press.lx=e.clientX;press.ly=e.clientY;if(drag)return;
   if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>(press.touch?8:5)){if(press.touch){clearTimeout(timer);press=null}else startDrag()}});
 addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
 function rzMove(e){const{b}=rz,ts=slotAt(e.clientX,e.clientY).s,f=rz.s,l=rz.e,v0=rz.v,n=rz.n,vOK=b.l==='b'&&n<=2,tr=ts>>1,set=(s,v,nn)=>{b.s=s;b.v=v;b.n=nn;repaint(b)};
@@ -366,27 +394,33 @@ function rzMove(e){const{b}=rz,ts=slotAt(e.clientX,e.clientY).s,f=rz.s,l=rz.e,v0
   if(rz.top){const ns=Math.min(l,Math.max(f-rz.u,ts));set(ns,1,l-ns+1)}else{const ne=Math.max(f,Math.min(l+rz.d,ts));set(f,1,ne-f+1)}}
 function startDrag(){if(!press||drag)return;const b=press.b,c=press.c,G=geo(),w=G.cw-2*G.m,h=b.l==='b'?G.rh-2*G.m:(G.rh-2*G.m-3)/2,g=document.createElement('div'),dp=document.createElementNS('http://www.w3.org/2000/svg','svg');
   g.className='ghost '+b.k;g.style.width=w+'px';g.style.height=h+'px';g.innerHTML=`<div class="bw"><div class="bt">${esc(b.t)}</div></div>`;B.appendChild(g);dp.setAttribute('class','bs drp');grid.appendChild(dp);
-  drag={c,b,g,dp,w,h,pl:null,gi:press.grab};c.classList.add('lifted');B.classList.add('dragging');navigator.vibrate&&navigator.vibrate(10);loop()}
+  const can=b.n>1&&(b.v||1)===1&&!(b.x&&b.x.length);drag={c,b,g,dp,w,h,pl:null,gi:press.grab,one:false,can};B.classList.toggle('multi',can);dm1(false);c.classList.add('lifted');B.classList.add('dragging');navigator.vibrate&&navigator.vibrate(10);loop()}
+const dm1=v=>{if(!drag)return;drag.one=v;$('#dm').classList.toggle('on',v);$('#dmt').textContent=v?'One slot only':'Whole meal'};
+$('#dm').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(drag&&drag.can)dm1(!drag.one)});
+addEventListener('keydown',e=>{if(e.key==='Shift'&&!e.repeat&&drag&&drag.can)dm1(true)});addEventListener('keyup',e=>{if(e.key==='Shift'&&drag&&drag.can)dm1(false)});
 function loop(){if(!drag)return;const y=press.ly;if(!drag.del){if(y<90)scrollBy(0,-9);else if(y>innerHeight-110)scrollBy(0,9)}place();requestAnimationFrame(loop)}
 function place(){const{g,b,dp,w,h}=drag,x=press.lx,y=press.ly,br=$('#bin').getBoundingClientRect(),over=x>br.left-16&&x<br.right+16&&y>br.top-16&&y<br.bottom+16;
   $('#bin').classList.toggle('hot',over);g.style.transform=`translate(${x-w/2}px,${y-h/2}px) scale(${over?.8:1.03})`;g.style.opacity=over?.7:1;drag.del=over;if(over){drag.pl=null;dp.innerHTML='';return}
-  const q=slotAt(x,y),[a,z]=vis(),s=Math.max(a,Math.min(z-(endOf(b)-b.s),q.s-press.grab)),l=b.l==='b'?'b':q.fy<.5?'t':'e';let p=s!==b.s||l!==b.l?plan(b,s,l):null,pv={...b,s,l};
-  if(!p&&b.n>1&&(b.v||1)===1&&(q.s<b.s||q.s>b.s+b.n-1)&&free(q.s,1,l,b)){p={one:true,s:q.s,l};pv={...b,s:q.s,n:1,l}}
+  const q=slotAt(x,y),[a,z]=vis(),s=Math.max(a,Math.min(z-(endOf(b)-b.s),q.s-press.grab)),l=b.l==='b'?'b':q.fy<.5?'t':'e';let p=null,pv={...b,s,l};
+  if(drag.one&&drag.can){if((q.s<b.s||q.s>b.s+b.n-1)&&free(q.s,1,l,b)){p={one:true,s:q.s,l};pv={...b,s:q.s,n:1,l}}}
+  else{p=s!==b.s||l!==b.l?plan(b,s,l):null;
+    if(!p&&drag.can&&(q.s<b.s||q.s>b.s+b.n-1)&&free(q.s,1,l,b)){p={one:true,s:q.s,l};pv={...b,s:q.s,n:1,l}}}
   drag.pl=p;dp.innerHTML=p?parts(pv,a,z,geo()).map(c=>`<path d="${c.d}"/>`).join(''):''}
 function end(cancel){clearTimeout(timer);if(rz){rz=null;commit();render();return}if(!press)return;
   if(!drag){const id=press.c.dataset.id;press=null;if(!cancel)select(id,id===sel);return}
-  const{c,g,pl,dp,del,b,gi}=drag,gr=g.getBoundingClientRect(),id=c.dataset.id;dp.remove();c.classList.remove('lifted');B.classList.remove('dragging');$('#bin').classList.remove('hot');drag=null;press=null;
+  const{c,g,pl,dp,del,b,gi}=drag,gr=g.getBoundingClientRect(),id=c.dataset.id;dp.remove();c.classList.remove('lifted');B.classList.remove('dragging','multi');$('#dm').classList.remove('on');$('#bin').classList.remove('hot');drag=null;press=null;
   if(del&&!cancel){const br=$('#bin').getBoundingClientRect(),snap=JSON.stringify(S.blocks);g.style.transition='transform .22s ease-in,opacity .22s';g.style.transform=`translate(${br.left+br.width/2-gr.width/2}px,${br.top+br.height/2-gr.height/2}px) scale(.1)`;g.style.opacity=0;setTimeout(()=>g.remove(),240);
     S.blocks=S.blocks.filter(x=>x.id!==id);if(sel===id){sel=null;bar.classList.remove('on');bar.dataset.tab='';B.style.paddingBottom=''}commit();render();toast('Meal deleted','Undo',()=>{S.blocks=JSON.parse(snap);commit();render()});return}
   g.remove();if(cancel||!pl)return;const bf=rects();bf[id]=gr;
+  const snap1=JSON.stringify(S.blocks);
   if(pl.one){const nb={...b,id:uid(),s:pl.s,n:1,l:pl.l,nt:'',sl:'',sd:[]};
     if(gi===0){b.s+=1;b.n-=1}else if(gi===b.n-1){b.n-=1}else{S.blocks.push({...b,id:uid(),s:b.s+gi+1,n:b.n-gi-1,nt:'',sl:'',sd:[]});b.n=gi}
     S.blocks.push(nb);mergeAround(nb)}else pl.m.forEach(([p,s,l])=>{p.s=s;p.l=l});
-  commit();render();flip(bf)}
-addEventListener('pointerup',()=>end(false));addEventListener('pointercancel',()=>end(true));
+  commit();render();flip(bf);if(pl.one)toast('Moved just that slot','Undo',()=>{S.blocks=JSON.parse(snap1);commit();render()})}
+addEventListener('pointerup',e=>{if(press&&!rz&&e.pointerId!==press.pid)return;end(false)});addEventListener('pointercancel',e=>{if(press&&!rz&&e.pointerId!==press.pid)return;end(true)});
 /* swipe left/right to change weeks */
 let sw=null;
-document.addEventListener('pointerdown',e=>{sw=null;if(e.target.closest('#bar,.sh,#log,.hd,#bin')||(e.pointerType==='mouse'&&e.target.closest('.blk')))return;sw={x:e.clientX,y:e.clientY,t:Date.now()}});
+document.addEventListener('pointerdown',e=>{sw=null;if(e.target.closest('#bar,.sh,#log,.hd,#bin,#dm')||(e.pointerType==='mouse'&&e.target.closest('.blk')))return;sw={x:e.clientX,y:e.clientY,t:Date.now()}});
 document.addEventListener('pointerup',e=>{const s=sw;sw=null;if(!s||drag||rz||document.querySelector('.sh.on,#log.on'))return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Date.now()-s.t<800&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.7)go(dx<0?1:-1)});
 document.addEventListener('pointercancel',()=>sw=null);
 
@@ -478,7 +512,7 @@ async function pull(){tick();if(!API)return;if(busy||drag||rz||document.activeEl
 setInterval(()=>{tick();document.visibilityState==='visible'&&pull()},15000);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&pull());addEventListener('online',pull);
 
 /* ---- what's new + theme + hold-the-version ---- */
-const LOG=[{v:'1.12',d:'2026-11-11',n:['Stretching a meal enlarges the original box: drag the bar at the bottom (or top) of a box down or up to cover the same meal on more days, with one heading. Drag it back to shrink.','Identical meals sitting directly above or below each other now merge into one tall box.','A cleaner link between a dinner and the next day’s lunch: small labelled arrows (for example “Wed lunch” and “Tue dinner”) instead of the chain, so it is clear which two boxes belong together.']}];
+const LOG=[{v:'1.13',d:'2026-11-29',n:['Dragging a lunch + dinner meal to a single box: while you drag, tap the “Whole meal” chip with a second finger (or hold Shift on a computer) to switch it to “One slot only”. The dashed preview shows exactly where it will land, and Undo is offered. Leave it on “Whole meal” to fill both lunch and dinner as before.','New Link tool in the meal bar: link a meal to any later box, for example Tue dinner → Wed lunch → Thu lunch, without filling the boxes in between. Tap a linked box again to unlink it.','Links work with split meals: link a dinner you both have to just one person’s lunch while the other person has something different. Half boxes get a compact “Tue D” / “Wed L” label.']},{v:'1.12',d:'2026-11-11',n:['Stretching a meal enlarges the original box: drag the bar at the bottom (or top) of a box down or up to cover the same meal on more days, with one heading. Drag it back to shrink.','Identical meals sitting directly above or below each other now merge into one tall box.','A cleaner link between a dinner and the next day’s lunch: small labelled arrows (for example “Wed lunch” and “Tue dinner”) instead of the chain, so it is clear which two boxes belong together.']}];
 const ver=$('#ver'),cur=LOG[0];$('#vt').textContent='v'+cur.v;$('#lv').textContent='Version '+cur.v+' · released '+pd(cur.d).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
 $('#ll').innerHTML=cur.n.map(t=>`<li>${esc(t)}</li>`).join('');
 const SUN=svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),MOON=svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>');
